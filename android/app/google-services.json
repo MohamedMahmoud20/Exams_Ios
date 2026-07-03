@@ -1,0 +1,63 @@
+{
+  "project_info": {
+    "project_number": "300201368037",
+    "project_id": "exam-c9f3d",
+    "storage_bucket": "exam-c9f3d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:300201368037:android:eed782c4a2c77b6a44370c",
+        "android_client_info": {
+          "package_name": "com.examx.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "300201368037-0agj0dm37gvv15no8h0dqa9s3r4c947k.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.examx.app",
+            "certificate_hash": "148db4cabb703ae486865644a2ab6f5bba72fe7c"
+          }
+        },
+        {
+          "client_id": "300201368037-asd6n3l7ipcf89lvocue02thg641o2ao.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.examx.app",
+            "certificate_hash": "8f2ff9984077ff8b6dfa2f4289eb7060b7d4a21a"
+          }
+        },
+        {
+          "client_id": "300201368037-mv0d0160ho3mpkckd1phso74gclm6i0h.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.examx.app",
+            "certificate_hash": "a55c27cf514c10628ea169afe786b90574382cf8"
+          }
+        },
+        {
+          "client_id": "300201368037-ebc8t13u5miog3vhje05m6745om2shjq.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAOG6-7ZUa8w2KaiWwrUR5JZP1VyQD6TLg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "300201368037-ebc8t13u5miog3vhje05m6745om2shjq.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

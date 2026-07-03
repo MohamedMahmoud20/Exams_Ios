@@ -1,0 +1,490 @@
+---
+description: General Flutter engineering rules based on my working project style
+alwaysApply: true
+---
+
+# Flutter Engineering Rules
+
+Use these rules as the default style for any Flutter project unless the user explicitly asks for a different stack or architecture.
+
+This style is based on a real production workflow:
+- feature-first structure
+- `flutter_bloc` for state management
+- GetX localization
+- shared common widgets
+- centralized API and error handling
+- responsive UI with `flutter_screenutil`
+- skeleton-based loading
+
+## Reference Style Examples From This Project
+
+Use these source files as style references when generating code for other projects with the same coding style:
+
+- Screen + form + auto-validation style:
+  `lib/auth/screens/login_screen.dart`
+- Shared toast style:
+  `lib/common/toast_helper.dart`
+- Shared Dio factory + interceptors style:
+  `lib/services/api_service/dio_client_factory.dart`
+- Feature screen skeleton wrapper style:
+  `lib/tests/widgets/test_screen/tests_skeleton.dart`
+- Raw skeleton layout style:
+  `lib/tests/skeleton/tests_screen_skeleton.dart`
+- Full-screen stale-while-revalidate loading style:
+  `lib/home/screens/home_screen.dart`
+- Refresh + loading + error + empty-state screen composition:
+  `lib/results/screens/results_screen.dart`
+- Test-details loading wrapper style:
+  `lib/tests/widgets/test_details_screen/test_details_skeleton_view.dart`
+
+When building future projects in this style:
+- match the structure and separation used in these files
+- keep the same balance between shared helpers and feature-local widgets
+- copy the coding rhythm, not the business names
+
+## 1. Core Style
+
+### Do
+- Build Flutter apps with feature-first organization.
+- Keep business logic out of widgets.
+- Reuse shared widgets, helpers, validators, navigation helpers, and API infrastructure.
+- Keep architecture clean and predictable across all features.
+- Prefer consistency over one-off implementations.
+
+### Don't
+- Do not mix UI, API, validation, storage, and navigation logic in the same file.
+- Do not create isolated styles per screen.
+- Do not duplicate patterns that should be shared.
+
+## 2. Recommended Project Structure
+
+Use this default structure:
+
+```text
+lib/
+  app_manager/
+    local_data.dart
+    routes_manager.dart
+  common/
+  services/
+    api_service/
+    helper/
+    translations/
+  utilities/
+    text_style.dart
+  <feature>/
+    cubit/
+    state/
+    models/
+    screens/
+    widgets/
+    skeleton/
+    services/
+```
+
+### Rules
+- `screens/` contains route-entry widgets only.
+- `widgets/` contains extracted feature UI.
+- `skeleton/` contains raw placeholder layouts.
+- `services/` inside a feature is allowed only for feature-private logic.
+- `common/` contains reusable widgets used across features.
+- `services/api_service/` contains shared HTTP/data access services.
+- `services/helper/` contains validators, storage wrappers, auth helpers, and error helpers.
+
+## 3. Feature Rules
+
+### Do
+- Use one feature cubit for screens inside the same feature by default.
+- Keep the feature responsible for its own state, models, widgets, loading, and errors.
+- Put feature-specific helpers inside that feature only if they are not reused elsewhere.
+
+### Don't
+- Do not create a new cubit for every screen unless there is a real architectural reason.
+- Do not move feature-specific UI into `common/` too early.
+
+## 4. Screen And Widget Separation
+
+Hard rule: do not build large screen UI directly inside `screens/`.
+
+### Do
+- Keep screens focused on provider setup, state listening, refresh wiring, high-level layout, and navigation.
+- Extract repeated or complex UI blocks into `widgets/`.
+- Use private widgets with `_` for very small local implementation details only.
+
+### Don't
+- Do not leave large `Column`, `ListView`, card trees, or form sections in `screens/`.
+- Do not place reusable UI in screen files.
+
+Pattern:
+
+```dart
+class FeatureScreen extends StatelessWidget {
+  const FeatureScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<FeatureCubit, FeatureState>(
+      listener: (context, state) {},
+      builder: (context, state) {
+        return Scaffold(
+          body: Column(
+            children: const [
+              FeatureHeader(),
+              Expanded(child: FeatureBody()),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+```
+
+Real style reference:
+
+```text
+Screen orchestration style:
+- provider/listener/builder in screen
+- extracted header/body/actions in widgets
+- side effects in listener
+Reference file: lib/auth/screens/login_screen.dart
+```
+
+## 5. Naming Rules
+
+- File names must be `snake_case`.
+- Screen files end with `_screen.dart`.
+- Cubit files end with `_cubit.dart`.
+- State files end with `_state.dart` or `_states.dart`.
+- Skeleton files end with `_skeleton.dart`.
+- Shared widget files use clear names such as `main_button.dart`, `main_text_field.dart`, `toast_helper.dart`.
+- Types must be `PascalCase`.
+- Private classes and helpers must begin with `_`.
+
+## 6. Localization, RTL, And Styling
+
+### Do
+- Localize all user-facing strings.
+- Use `.tr` for translated text when using GetX localization.
+- Respect RTL/LTR in screens and important widgets.
+- Use shared text styles from `utilities/text_style.dart`.
+- Use a centralized token file such as `app_manager/local_data.dart` for colors, borders, spacing, and design constants.
+- Use `flutter_screenutil` consistently for `.w`, `.h`, `.sp`, and `.r`.
+- Keep typography, spacing, and radii visually consistent across features.
+
+### Don't
+- Do not hardcode visible strings.
+- Do not hardcode colors or sizes when shared tokens exist.
+- Do not style each screen independently from the project design system.
+
+RTL pattern:
+
+```dart
+final isArabic = Get.locale?.languageCode == 'ar';
+
+Directionality(
+  textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+  child: ...
+)
+```
+
+## 7. State Management Rules
+
+### Do
+- Use `flutter_bloc` as the default state-management pattern.
+- Expose a static getter on cubits:
+  `static CubitName get(BuildContext context) => BlocProvider.of<CubitName>(context);`
+- Emit explicit loading, loaded, success, and error states when the UI needs them.
+- Use `BlocListener` or `BlocConsumer` for side effects such as navigation, dialogs, and toast messages.
+- Guard emits after `await` when lifecycle may change.
+- Keep state transitions predictable and easy to read.
+
+### Don't
+- Do not call APIs directly from screens.
+- Do not perform navigation from pure build logic.
+- Do not push one-off screen state into widgets when the feature cubit should own it.
+
+## 8. Common And Shared Logic
+
+### Do
+- Reuse shared widgets such as buttons, text fields, headers, dialogs, and loading views.
+- Keep validators in a shared validator file.
+- Keep translation files and translation service centralized.
+- Keep navigation helpers in one route manager.
+- Keep storage access behind a helper/service wrapper.
+- Keep toast/snackbar usage behind one shared helper.
+
+### Don't
+- Do not create multiple toast systems.
+- Do not duplicate validators in screens.
+- Do not bypass the shared route manager without a strong reason.
+
+## 9. API Layer Rules
+
+### Do
+- Put shared HTTP logic in `services/api_service/`.
+- Create one `*ApiService` per domain.
+- Build Dio only through a shared factory such as `DioClientFactory.create()`.
+- Keep base URL and client configuration centralized.
+- Parse response data inside services, not in UI.
+- Map `DioException` through a shared API error mapper.
+- Map unknown exceptions through a shared fallback mapper.
+- Re-throw typed API exceptions unchanged.
+- Keep auth headers centralized and consistent.
+
+### Don't
+- Do not create raw `Dio()` instances in widgets or cubits.
+- Do not parse raw response maps in screens.
+- Do not duplicate API error mapping logic in many features.
+
+API service template:
+
+```dart
+class FeatureApiService {
+  FeatureApiService() : _dio = DioClientFactory.create();
+
+  final Dio _dio;
+
+  Future<FeatureResponse> getItems({String? token}) async {
+    try {
+      final response = await _dio.get(
+        '/items',
+        options: token != null
+            ? Options(headers: {'Authorization': 'Bearer $token'})
+            : null,
+      );
+      final json = response.data as Map<String, dynamic>;
+      return FeatureResponse.fromJson(json);
+    } on DioException catch (e) {
+      throw ApiErrorMapper.fromDio(e);
+    } catch (e) {
+      throw ApiErrorMapper.fromUnknown(e);
+    }
+  }
+}
+```
+
+Real style reference:
+
+```text
+Dio factory and interceptor style:
+- centralized base URL
+- shared headers
+- Accept-Language interceptor
+- unauthorized-session handling on 401
+Reference file: lib/services/api_service/dio_client_factory.dart
+```
+
+## 10. Error, Toast, And Session Rules
+
+### Do
+- Centralize API error mapping in shared helpers.
+- Use one shared error handler for user-visible messages.
+- Use one shared network/offline handling path.
+- Use one shared toast helper for success and lightweight failures.
+- Centralize unauthorized-session handling and logout behavior.
+
+### Don't
+- Do not show raw exception text directly from widgets.
+- Do not create competing snackbar, toast, and dialog systems.
+
+Real style reference:
+
+```text
+Toast style:
+- top snackbar
+- shared spacing/radius/colors
+- success vs error visual state
+Reference file: lib/common/toast_helper.dart
+```
+
+## 11. Form And Auto-Validation Rules
+
+### Do
+- Use `Form` with `GlobalKey<FormState>`.
+- Use shared validators only.
+- Enable auto-validation after the first invalid submit or when live validation is required.
+- Use validator constants with `LengthLimitingTextInputFormatter` when available.
+- Keep password visibility and similar input behavior in shared widgets or cubit-owned state.
+- Treat validation as part of the screen structure, not as optional decoration.
+
+### Don't
+- Do not scatter regexes or validation rules inside screens.
+- Do not duplicate common validators such as email, password, required, and confirm-password.
+- Do not keep forms permanently disabled from validation when the user needs input guidance.
+
+Validation pattern:
+
+```dart
+bool _didAttemptSubmit = false;
+
+autovalidateMode: _didAttemptSubmit
+    ? AutovalidateMode.onUserInteraction
+    : AutovalidateMode.disabled
+```
+
+Submit pattern:
+
+```dart
+setState(() => _didAttemptSubmit = true);
+if (!formKey.currentState!.validate()) return;
+```
+
+Real style reference:
+
+```text
+Form structure style:
+- local controllers
+- local _didAttemptSubmit flag
+- autovalidate on user interaction after first failed submit
+- validators and input formatters from shared helper
+Reference file: lib/auth/screens/login_screen.dart
+```
+
+## 12. Refresh, Search, Load More, And Pagination
+
+### Refresh
+- Use `RefreshIndicator` with `AlwaysScrollableScrollPhysics()`.
+- Expose `load()` or `refresh()` methods on the cubit.
+- Preserve stale content during refresh when UX should not blank the screen.
+
+### Search
+- Keep `query` in the cubit.
+- Debounce search input.
+- Reset pagination when search changes.
+- Do not place search business logic inside widgets.
+
+### Pagination
+- Keep `page`, `hasMore`, `isLoadingMore`, and list data in the cubit.
+- Replace data on first page and append on later pages.
+- Stop requests when `hasMore == false`.
+- Trigger load-more near the end of the scroll.
+
+Pagination pattern:
+
+```dart
+int page = 1;
+bool hasMore = true;
+bool isLoadingMore = false;
+String query = '';
+final List<Item> items = [];
+```
+
+## 13. Skeleton Screen Rules
+
+This style uses layered skeleton loading.
+
+### Do
+- Create a dedicated skeleton widget for each major feature screen that loads remote or delayed data.
+- Place raw placeholder layouts in `<feature>/skeleton/`.
+- Use wrapper loading views in `widgets/` when the loading state also needs `Scaffold`, header, scrolling, refresh, or `Skeletonizer`.
+- Build the skeleton with the same structure as the final screen: same section order, same spacing rhythm, same card radii, and same layout hierarchy.
+- Use shared loading tokens such as skeleton colors, borders, and background tokens.
+- Match RTL behavior for row-based placeholder layouts when the real screen changes in RTL.
+- Apply `Skeletonizer(enabled: true, child: ...)` at the wrapper or screen level, not inside every small child.
+- Keep skeleton scrolling behavior the same as the real screen.
+- Show full skeleton mainly on initial load or when no usable data exists yet.
+- Preserve stale content during refresh when the screen already has data.
+
+### Don't
+- Do not leave users on a blank first-load screen.
+- Do not place large inline skeleton trees directly in feature screens.
+- Do not use a full-screen skeleton on every refresh if the screen already has content.
+- Do not create skeleton layouts that ignore the final UI spacing and structure.
+
+Skeleton pattern:
+
+```dart
+if (state is FeatureLoadingState && items.isEmpty) {
+  return const FeatureSkeletonView();
+}
+```
+
+Wrapper pattern:
+
+```dart
+class FeatureSkeletonView extends StatelessWidget {
+  const FeatureSkeletonView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: background,
+      body: Skeletonizer(
+        enabled: true,
+        child: const FeatureScreenSkeleton(),
+      ),
+    );
+  }
+}
+```
+
+Folder pattern:
+
+```text
+lib/<feature>/
+  screens/
+    <feature>_screen.dart
+  widgets/
+    <feature>_skeleton_view.dart
+  skeleton/
+    <feature>_screen_skeleton.dart
+```
+
+Real style references:
+
+```text
+Wrapper skeleton view:
+- lib/tests/widgets/test_screen/tests_skeleton.dart
+
+Raw skeleton layout:
+- lib/tests/skeleton/tests_screen_skeleton.dart
+
+Detail-screen loading wrapper:
+- lib/tests/widgets/test_details_screen/test_details_skeleton_view.dart
+```
+
+Skeleton logic style to preserve:
+- wrapper view owns `Skeletonizer`, header, scroll container, and page chrome
+- raw skeleton file owns placeholder layout only
+- initial load shows skeleton
+- refresh keeps stale content when UX already supports it
+
+Refresh and stale-data references:
+- `lib/home/screens/home_screen.dart`
+- `lib/results/screens/results_screen.dart`
+
+## 14. Integrations
+
+### Do
+- Put Google auth, Firebase auth, camera, image picker, and permission logic behind helpers or services.
+- Keep integration state in cubits when the UI depends on it.
+- Initialize global platform services once during app startup.
+- Keep integration flows consistent across features.
+
+### Don't
+- Do not call auth SDKs, camera, or image picker directly from random widgets.
+- Do not duplicate permission handling across screens.
+
+## 15. Optional Map Rule
+
+If the project uses Google Maps or similar map SDKs:
+- manage controller, markers, and polylines through cubit/state
+- disable unnecessary controls by default
+- keep only the gestures required by the UX
+- derive initial camera state from managed location data
+
+## 16. Non-Negotiable Summary
+
+### Do
+- Build feature-first.
+- Keep screens thin.
+- Put reusable UI in `widgets/` or `common/`.
+- Centralize API, error handling, validation, navigation, storage, translations, and loading styles.
+- Reuse shared styles and project tokens everywhere.
+
+### Don't
+- Do not put API code in widgets.
+- Do not build large screen UI directly inside `screens/`.
+- Do not create duplicate shared systems.
+- Do not bypass centralized patterns for validation, loading, error handling, and pagination.
