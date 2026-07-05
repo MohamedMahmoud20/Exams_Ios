@@ -211,8 +211,7 @@ class _ChangeEmailScreenBodyState extends State<_ChangeEmailScreenBody> {
                     final loading = state is ProfileRequestEmailChangeLoadingState;
                     return GradientButton(
                       label: 'more_sendOtp'.tr,
-                      onPress: loading ? null
-                          : () {
+                      onPress: loading ? null : () {
                         setState(() => _didAttemptSubmit = true);
                         if (_formKey.currentState?.validate() ?? false) {
                           cubit.sendEmailChangeOtp(_emailController.text.trim());

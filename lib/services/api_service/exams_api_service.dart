@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import 'dio_client_factory.dart';
 import '../helper/api_error.dart';
@@ -77,10 +78,14 @@ class ExamsApiService {
     required List<int> answers,
     String? token,
   }) async {
+    final url = '/exams/$examId/solve';
+    final payload = {'answers': answers};
+    debugPrint('[API] POST $url');
+    debugPrint('[API] Payload: $payload');
     try {
       final response = await _dio.post(
-        '/exams/$examId/solve',
-        data: {'answers': answers},
+        url,
+        data: payload,
         options:
             token != null
                 ? Options(headers: {'Authorization': 'Bearer $token'})

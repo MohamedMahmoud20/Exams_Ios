@@ -409,7 +409,7 @@ class TestsCubit extends Cubit<TestsState> {
       return resultId;
     } catch (e) {
       ErrorHandler.showNetworkErrorAlert(e);
-      return null;
+      rethrow;
     }
   }
 

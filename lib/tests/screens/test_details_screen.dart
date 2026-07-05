@@ -11,6 +11,7 @@ import '../../home/cubit/home_cubit.dart';
 import '../../utilities/app_colors.dart';
 import '../../utilities/app_functions.dart';
 import '../../results/screens/result_detail_screen.dart';
+import '../../services/helper/error_handler.dart';
 import '../cubit/tests_cubit.dart';
 import '../state/tests_state.dart';
 import '../widgets/test_details_screen/bottom_nav.dart';
@@ -156,20 +157,25 @@ class _TestDetailsScreenState extends State<TestDetailsScreen> {
           showToast('tests_completeAllQuestions'.tr, isError: true);
           return;
         }
-        final resultId = await testsCubit.submitExam(widget.examId);
-        if (!mounted) return;
-        if (resultId == null || resultId.isEmpty) {
-          showToast('tests_submitError'.tr, isError: true);
-          return;
+        try {
+          final resultId = await testsCubit.submitExam(widget.examId);
+          if (!mounted) return;
+          if (resultId == null || resultId.isEmpty) {
+            showToast('tests_submitError'.tr, isError: true);
+            return;
+          }
+          showToast('tests_submitSuccess'.tr, isError: false);
+          testsCubit.restoreListState();
+          await homeCubit.loadHome();
+          if (!context.mounted) return;
+          RoutesManager.navigatorReplace(
+            context,
+            ResultDetailScreen(resultId: resultId),
+          );
+        } catch (e) {
+          if (!mounted) return;
+          showToast(ErrorHandler.handleError(e), isError: true);
         }
-        showToast('tests_submitSuccess'.tr, isError: false);
-        testsCubit.restoreListState();
-        await homeCubit.loadHome();
-        if (!context.mounted) return;
-        RoutesManager.navigatorReplace(
-          context,
-          ResultDetailScreen(resultId: resultId),
-        );
       },
     );
   }
