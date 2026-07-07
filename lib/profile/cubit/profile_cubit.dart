@@ -17,6 +17,7 @@ class ProfileCubit extends Cubit<ProfileState> {
   Map<String, dynamic>? user;
   String scenario = 'returning';
   String loginMethod = '';
+  Map<String, dynamic>? privacyPolicy;
 
   Future<void> loadUser() async {
     final token = await SharedPreference.getToken();
@@ -42,11 +43,28 @@ class ProfileCubit extends Cubit<ProfileState> {
   Future<void> refresh() async {
     await loadUser();
     await loadScenario();
+    if (currentTab == 'privacy') {
+      await loadPrivacyPolicy();
+    }
   }
 
   void setTab(String tab) {
     currentTab = tab;
     emit(ProfileTabChangedState(tab));
+    if (tab == 'privacy' && privacyPolicy == null) {
+      loadPrivacyPolicy();
+    }
+  }
+
+  Future<void> loadPrivacyPolicy() async {
+    emit(ProfilePrivacyPolicyLoadingState());
+    try {
+      final data = await ProfileApiService().getPrivacyPolicy();
+      privacyPolicy = data;
+      emit(ProfilePrivacyPolicyLoadedState(data));
+    } catch (e) {
+      emit(ProfilePrivacyPolicyErrorState(ErrorHandler.handleError(e)));
+    }
   }
 
   Future<void> loadScenario() async {

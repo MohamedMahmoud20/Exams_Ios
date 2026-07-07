@@ -17,6 +17,7 @@ import '../widgets/more_tab_bar.dart';
 import '../widgets/profile_tab_body.dart';
 import '../widgets/terms_tab_body.dart';
 import '../widgets/test_tab_body.dart';
+import '../widgets/privacy_tab_body.dart';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
@@ -80,7 +81,6 @@ class MoreScreen extends StatelessWidget {
   }
 
   Widget _buildTabBody(BuildContext context, ProfileCubit cubit, bool isArabic) {
-    // We pass isScrollable: false to avoid nested scroll issues inside CustomScrollView
     switch (cubit.currentTab) {
       case 'profile':
         return ProfileTabBody(
@@ -148,6 +148,8 @@ class MoreScreen extends StatelessWidget {
         );
       case 'terms':
         return const TermsTabBody(isScrollable: false);
+      case 'privacy':
+        return const PrivacyTabBody(isScrollable: false);
       case 'test':
         return TestTabBody(
           isScrollable: false,

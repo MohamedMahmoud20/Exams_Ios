@@ -160,6 +160,7 @@ Map<String, String> englishJson = {
   "home_recentResults": "Recent Results",
   "more_profile": "Profile",
   "more_terms": "Terms & Conditions",
+  "more_privacy": "Privacy Policy",
   "more_changePassword": "Change Password",
   "more_changeEmail": "Change Email",
   "more_logout": "Log Out",

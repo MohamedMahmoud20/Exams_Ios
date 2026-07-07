@@ -69,4 +69,12 @@ class ProfileApiService {
       _throwIfFail(json);
       return json['message'] as String? ?? '';
   });
+
+  /// GET /policies/privacy-policy
+  Future<Map<String, dynamic>> getPrivacyPolicy() async => _guard(() async {
+    final response = await _dio.get('/policies/privacy-policy');
+    final json = response.data as Map<String, dynamic>;
+    _throwIfFail(json);
+    return json['data'] as Map<String, dynamic>;
+  });
 }

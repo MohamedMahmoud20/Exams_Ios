@@ -8,6 +8,7 @@ import '../../auth/widgets/auth_header.dart';
 import '../../auth/widgets/gradient_button.dart';
 import '../../auth/widgets/otp_input.dart';
 import '../../auth/widgets/step_indicator.dart';
+import '../../common/clickable_widget.dart';
 import '../../common/main_text_field.dart';
 import '../../common/toast_helper.dart';
 import '../../app_manager/local_data.dart';
@@ -136,57 +137,62 @@ class _ChangeEmailScreenBodyState extends State<_ChangeEmailScreenBody> {
                     else ...[
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 20.w),
-                        child: Container(
-                          width: double.infinity,
-                          padding: EdgeInsets.all(24.w),
-                          decoration: BoxDecoration(
-                            color: background,
-                            borderRadius: BorderRadius.circular(20.r),
-                            border: Border.all(color: borderColor),
-                          ),
-                          child: Column(
-                            children: [
-                              Container(
-                                width: 50.w,
-                                height: 50.w,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12.r),
-                                  gradient: LinearGradient(
-                                    colors: gradientPrimary,
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
+                        child: ClickableWidget(
+                          onTap: (){
+                            FocusManager.instance.primaryFocus?.unfocus();
+                            },
+                          child: Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.all(24.w),
+                            decoration: BoxDecoration(
+                              color: background,
+                              borderRadius: BorderRadius.circular(20.r),
+                              border: Border.all(color: borderColor),
+                            ),
+                            child: Column(
+                              children: [
+                                Container(
+                                  width: 50.w,
+                                  height: 50.w,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12.r),
+                                    gradient: LinearGradient(
+                                      colors: gradientPrimary,
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                    ),
                                   ),
+                                  child: Icon(LucideIcons.shieldCheck, size: 25.sp, color: whiteColor),
                                 ),
-                                child: Icon(LucideIcons.shieldCheck, size: 25.sp, color: whiteColor),
-                              ),
-                              SizedBox(height: 8.h),
-                              Text(
-                                'auth_enterOTP'.tr,
-                                style: spaceStyle(16.sp, foreground, w: FontWeight.w700),
-                                textAlign: TextAlign.center,
-                              ),
-                              SizedBox(height: 8.h),
-                              Text(
-                                'auth_enterThe6DigitCodeSentToYourEmail'.tr,
-                                style: spaceStyle(12.sp, mutedForeground),
-                                textAlign: TextAlign.center,
-                              ),
-                              SizedBox(height: 16.h),
-                              OtpInput(
-                                length: 6,
-                                value: _otpValue,
-                                onChange: (v) => setState(() => _otpValue = v),
-                              ),
-                              SizedBox(height: 16.h),
-                              GestureDetector(
-                                onTap: () => setState(() => _step = 1),
-                                child: Text(
-                                  'more_backToChangeEmail'.tr,
-                                  style: spaceStyle(12.sp, mutedForeground, w: FontWeight.w500),
+                                SizedBox(height: 8.h),
+                                Text(
+                                  'auth_enterOTP'.tr,
+                                  style: spaceStyle(16.sp, foreground, w: FontWeight.w700),
                                   textAlign: TextAlign.center,
                                 ),
-                              ),
-                            ],
+                                SizedBox(height: 8.h),
+                                Text(
+                                  'auth_enterThe6DigitCodeSentToYourEmail'.tr,
+                                  style: spaceStyle(12.sp, mutedForeground),
+                                  textAlign: TextAlign.center,
+                                ),
+                                SizedBox(height: 16.h),
+                                OtpInput(
+                                  length: 6,
+                                  value: _otpValue,
+                                  onChange: (v) => setState(() => _otpValue = v),
+                                ),
+                                SizedBox(height: 16.h),
+                                GestureDetector(
+                                  onTap: () => setState(() => _step = 1),
+                                  child: Text(
+                                    'more_backToChangeEmail'.tr,
+                                    style: spaceStyle(12.sp, mutedForeground, w: FontWeight.w500),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       )

@@ -160,6 +160,7 @@ Map<String, String> arabicJson = {
   "home_recentResults": "النتائج الأخيرة",
   "more_profile": "الملف الشخصي",
   "more_terms": "الشروط والأحكام",
+  "more_privacy": "سياسة الخصوصية",
   "more_changePassword": "تغيير كلمة المرور",
   "more_changeEmail": "تغيير البريد الإلكتروني",
   "more_logout": "تسجيل الخروج",

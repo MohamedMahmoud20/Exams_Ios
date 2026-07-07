@@ -86,3 +86,15 @@ class ProfileLocaleChangedState extends ProfileState {
   final String languageCode;
   ProfileLocaleChangedState(this.languageCode);
 }
+
+class ProfilePrivacyPolicyLoadingState extends ProfileState {}
+
+class ProfilePrivacyPolicyLoadedState extends ProfileState {
+  final Map<String, dynamic> policy;
+  ProfilePrivacyPolicyLoadedState(this.policy);
+}
+
+class ProfilePrivacyPolicyErrorState extends ProfileState {
+  final String message;
+  ProfilePrivacyPolicyErrorState(this.message);
+}

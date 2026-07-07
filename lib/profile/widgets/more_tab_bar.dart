@@ -24,6 +24,7 @@ class MoreTabBar extends StatelessWidget {
       _TabItem(id: 'profile', label: 'more_profile'.tr, icon: Icons.person_outline),
       _TabItem(id: 'language', label: 'common_language'.tr, icon: Icons.language_outlined),
       _TabItem(id: 'terms', label: 'more_terms'.tr, icon: Icons.description_outlined),
+      _TabItem(id: 'privacy', label: 'more_privacy'.tr, icon: Icons.security_outlined),
     ];
 
     return SizedBox(
